@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Two operators, one maintenance slot",
+    "output": "local.html",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "components": [
+    {
+      "id": "caller",
+      "type": "frontend",
+      "label": "Operators A and B",
+      "sublabel": "Python drill"
+    },
+    {
+      "id": "service",
+      "type": "cloud",
+      "label": "Table Storage",
+      "sublabel": "Floci AZ · 4577"
+    },
+    {
+      "id": "fault",
+      "type": "security",
+      "label": "ETag conflict",
+      "sublabel": "One claim only"
+    },
+    {
+      "id": "recovery",
+      "type": "backend",
+      "label": "Budget owner",
+      "sublabel": "Release and claim"
+    },
+    {
+      "id": "base",
+      "type": "database",
+      "label": "Storage account",
+      "sublabel": "OpenTofu foundation"
+    }
+  ],
+  "connections": [
+    {
+      "id": "edge-1",
+      "from": "caller",
+      "to": "service",
+      "label": "Read last slot",
+      "variant": "emphasis"
+    },
+    {
+      "id": "edge-2",
+      "from": "service",
+      "to": "fault",
+      "label": "Compete on ETag",
+      "variant": "security"
+    },
+    {
+      "id": "edge-3",
+      "from": "fault",
+      "to": "recovery",
+      "label": "Re-read budget",
+      "variant": "emphasis"
+    },
+    {
+      "id": "edge-4",
+      "from": "base",
+      "to": "service",
+      "label": "Provision",
+      "variant": "default"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Rootless pod · shared loopback",
+      "wraps": [
+        "caller",
+        "service",
+        "fault",
+        "recovery",
+        "base"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What must hold",
+      "items": [
+        "Only one operator can hold the last free slot."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "How to verify",
+      "items": [
+        "After release, another operator can make a conditional claim."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Scope",
+      "items": [
+        "The local API runs in memory. Teardown removes the pod and its data."
+      ]
+    }
+  ]
+}

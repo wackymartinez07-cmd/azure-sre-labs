@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Can an old receipt delete the update?",
+    "output": "local.html",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "components": [
+    {
+      "id": "caller",
+      "type": "frontend",
+      "label": "Queue worker",
+      "sublabel": "Python drill"
+    },
+    {
+      "id": "service",
+      "type": "cloud",
+      "label": "Queue Storage",
+      "sublabel": "Floci AZ · 4577"
+    },
+    {
+      "id": "fault",
+      "type": "security",
+      "label": "Old receipt",
+      "sublabel": "Delete rejected"
+    },
+    {
+      "id": "recovery",
+      "type": "backend",
+      "label": "Second delivery",
+      "sublabel": "Updated payload"
+    },
+    {
+      "id": "base",
+      "type": "database",
+      "label": "Storage account",
+      "sublabel": "OpenTofu foundation"
+    }
+  ],
+  "connections": [
+    {
+      "id": "edge-1",
+      "from": "caller",
+      "to": "service",
+      "label": "Receive and edit",
+      "variant": "emphasis"
+    },
+    {
+      "id": "edge-2",
+      "from": "service",
+      "to": "fault",
+      "label": "Try stale delete",
+      "variant": "security"
+    },
+    {
+      "id": "edge-3",
+      "from": "fault",
+      "to": "recovery",
+      "label": "Delete current",
+      "variant": "emphasis"
+    },
+    {
+      "id": "edge-4",
+      "from": "base",
+      "to": "service",
+      "label": "Provision",
+      "variant": "default"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Rootless pod · shared loopback",
+      "wraps": [
+        "caller",
+        "service",
+        "fault",
+        "recovery",
+        "base"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What must hold",
+      "items": [
+        "Updating the message invalidates the original receipt."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "How to verify",
+      "items": [
+        "Read the updated body and dequeue count before deleting."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Scope",
+      "items": [
+        "The local API runs in memory. Teardown removes the pod and its data."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+[
+  "azurerm_resource_group.lab",
+  "azurerm_private_dns_zone.lab"
+]
